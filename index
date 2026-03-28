@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Spray DZ</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #080808;
+    --card:    #0f130f;
+    --border:  #1c2e1c;
+    --green:   #5dde2e;
+    --ghi:     #7fff4f;
+    --glo:     #2a6e10;
+    --ink:     #f0fff0;
+    --muted:   #3d5c3d;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Barlow', sans-serif;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(#1c2e1c 1px, transparent 1px),
+      linear-gradient(90deg, #1c2e1c 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: .15;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ambient glows */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 10% 0%,  #5dde2e1a 0%, transparent 65%),
+      radial-gradient(ellipse 50% 45% at 90% 95%, #5dde2e12 0%, transparent 65%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* falling sparks */
+  .sparks { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .spark {
+    position: absolute;
+    width: 1.5px;
+    background: linear-gradient(to bottom, transparent, var(--green), transparent);
+    border-radius: 2px;
+    animation: bolt linear infinite;
+    opacity: 0;
+  }
+  .spark:nth-child(1){left:7%;   height:55px; animation-duration:3.4s; animation-delay:0s;   top:-55px;}
+  .spark:nth-child(2){left:23%;  height:38px; animation-duration:4.8s; animation-delay:1.3s; top:-38px;}
+  .spark:nth-child(3){left:52%;  height:75px; animation-duration:3.9s; animation-delay:0.6s; top:-75px;}
+  .spark:nth-child(4){left:76%;  height:48px; animation-duration:5.2s; animation-delay:2.1s; top:-48px;}
+  .spark:nth-child(5){left:91%;  height:32px; animation-duration:3.1s; animation-delay:0.9s; top:-32px;}
+  @keyframes bolt {
+    0%  { transform:translateY(0);     opacity:0; }
+    8%  { opacity:.9; }
+    92% { opacity:.3; }
+    100%{ transform:translateY(110vh); opacity:0; }
+  }
+
+  /* page */
+  .page {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 420px;
+    margin: 0 auto;
+    padding: 48px 20px 60px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* ===== LOGO ===== */
+  .logo-wrap {
+    position: relative;
+    margin-bottom: 28px;
+    animation: popIn .7s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .logo-frame {
+    width: 112px; height: 112px;
+    background: var(--card);
+    border: 2px solid var(--green);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    box-shadow:
+      0 0 0 1px #000,
+      0 0 24px #5dde2e38,
+      0 0 60px #5dde2e14,
+      inset 0 1px 0 #5dde2e1a;
+  }
+  .logo-frame::after {
+    content: '';
+    position: absolute; inset: 5px;
+    border-radius: 18px;
+    border: 1px solid #5dde2e14;
+    pointer-events: none;
+  }
+  .bolt-svg {
+    width: 64px; height: 74px;
+    filter: drop-shadow(0 0 10px #5dde2e99) drop-shadow(0 0 26px #5dde2e44);
+  }
+  .badge {
+    position: absolute; bottom: -12px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--green); color: #030803;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: .12em;
+    padding: 3px 12px; border-radius: 999px;
+    white-space: nowrap; text-transform: uppercase;
+    border: 2px solid #000;
+    box-shadow: 0 2px 14px #5dde2e55;
+  }
+
+  /* ===== BRAND ===== */
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 50px; letter-spacing: .14em;
+    color: var(--ink); line-height: 1; text-align: center;
+    margin-top: 20px;
+    animation: slideUp .5s .08s ease both;
+  }
+  .brand em {
+    color: var(--green); font-style: normal;
+    text-shadow: 0 0 20px #5dde2e66;
+  }
+  .brand-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: .38em; color: var(--muted);
+    text-transform: uppercase; text-align: center;
+    margin-top: 5px;
+    animation: slideUp .5s .14s ease both;
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    margin: 26px 0 20px;
+    animation: slideUp .5s .18s ease both;
+  }
+  .divider-line { flex:1; height:1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
+  .divider-icon { font-size:15px; color: var(--green); filter: drop-shadow(0 0 6px #5dde2e99); }
+
+  /* ===== STATS ===== */
+  .stats {
+    display:flex; width:100%;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 14px; overflow:hidden;
+    margin-bottom: 22px;
+    animation: slideUp .5s .22s ease both;
+  }
+  .stat { flex:1; padding:14px 8px; text-align:center; position:relative; }
+  .stat+.stat::before {
+    content:''; position:absolute;
+    left:0; top:18%; bottom:18%; width:1px; background: var(--border);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; color: var(--green);
+    letter-spacing: .04em; text-shadow: 0 0 12px #5dde2e55;
+  }
+  .stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: .14em; color: var(--muted);
+    text-transform: uppercase; margin-top: 3px;
+  }
+
+  /* ===== LINKS ===== */
+  .links { width:100%; display:flex; flex-direction:column; gap:11px; }
+
+  .link-card {
+    display:flex; align-items:center; gap:14px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 15px 18px;
+    text-decoration:none; color: var(--ink);
+    position:relative; overflow:hidden;
+    transition: border-color .18s, box-shadow .18s, transform .15s;
+    animation: slideUp .5s ease both;
+  }
+  /* left accent bar */
+  .link-card::after {
+    content:'';
+    position:absolute; left:0; top:14%; bottom:14%;
+    width:3px; border-radius: 0 3px 3px 0;
+    background: var(--green);
+    box-shadow: 0 0 12px #5dde2eaa;
+    opacity:0; transition: opacity .18s;
+  }
+  /* shimmer */
+  .link-card::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(105deg, transparent 38%, #5dde2e0c 50%, transparent 62%);
+    transform: translateX(-100%); transition: transform .5s ease;
+  }
+  .link-card:hover::before { transform: translateX(120%); }
+  .link-card:hover { border-color: var(--green); box-shadow: 0 0 0 1px #5dde2e1a, 0 8px 28px #5dde2e18; transform: translateY(-2px); }
+  .link-card:hover::after { opacity:1; }
+  .link-card:active { transform: scale(.98); }
+
+  .link-card:nth-child(1){animation-delay:.24s;}
+  .link-card:nth-child(2){animation-delay:.32s;}
+  .link-card:nth-child(3){animation-delay:.40s;}
+
+  .link-icon {
+    width:44px; height:44px; border-radius:10px;
+    background:#080d08; border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; flex-shrink:0;
+  }
+  .link-text { flex:1; }
+  .link-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight:700; font-size:16px;
+    letter-spacing:.05em; color: var(--ink);
+    text-transform:uppercase;
+  }
+  .link-sub { font-size:11px; color: var(--muted); margin-top:2px; }
+  .link-arrow {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size:24px; color: var(--green); opacity:.45;
+    transition: opacity .18s, transform .18s;
+  }
+  .link-card:hover .link-arrow { opacity:1; transform:translateX(4px); }
+
+  /* ===== PRODUCTS ===== */
+  .section-label {
+    width:100%; padding-left:2px;
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:10px; font-weight:700; letter-spacing:.22em;
+    color: var(--muted); text-transform:uppercase;
+    margin: 28px 0 12px;
+    animation: slideUp .5s .36s ease both;
+  }
+  .products {
+    width:100%; display:grid;
+    grid-template-columns: repeat(4,1fr); gap:8px;
+    animation: slideUp .5s .43s ease both;
+  }
+  .product-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius:12px; padding:14px 6px; text-align:center;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .product-card:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 18px #5dde2e18;
+    transform: translateY(-2px);
+  }
+  .product-size {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:18px; color: var(--green);
+    letter-spacing:.06em; text-shadow: 0 0 10px #5dde2e44;
+  }
+  .product-price {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:12px; font-weight:700;
+    color: var(--ink); margin-top:3px;
+  }
+  .product-label {
+    font-size:9px; color: var(--muted); margin-top:2px;
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+
+  /* ===== USE TAGS ===== */
+  .uses {
+    width:100%; display:flex; flex-wrap:wrap; gap:6px;
+    justify-content:center; margin-top:20px;
+    animation: slideUp .5s .50s ease both;
+  }
+  .use-tag {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:11px; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; color: var(--muted);
+    border:1px solid var(--border); border-radius:6px;
+    padding:4px 10px; background: var(--card);
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    margin-top:30px; font-size:10px; letter-spacing:.07em;
+    color:#233023; text-align:center; text-transform:uppercase;
+    animation: slideUp .5s .55s ease both;
+  }
+  .footer strong { color: var(--muted); }
+
+  /* ===== KEYFRAMES ===== */
+  @keyframes popIn {
+    from { transform:scale(.45) rotate(-10deg); opacity:0; }
+    to   { transform:scale(1)   rotate(0deg);   opacity:1; }
+  }
+  @keyframes slideUp {
+    from { transform:translateY(22px); opacity:0; }
+    to   { transform:translateY(0);    opacity:1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sparks">
+  <div class="spark"></div><div class="spark"></div>
+  <div class="spark"></div><div class="spark"></div>
+  <div class="spark"></div>
+</div>
+
+<div class="page">
+
+  <!-- LOGO -->
+  <div class="logo-wrap">
+    <div class="logo-frame">
+      <svg class="bolt-svg" viewBox="0 0 60 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="14" y1="2" x2="46" y2="72" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7fff4f"/>
+            <stop offset="100%" stop-color="#2a8010"/>
+          </linearGradient>
+        </defs>
+        <polygon points="40,2 12,40 28,40 20,72 48,30 32,30" fill="url(#bg)"/>
+      </svg>
+    </div>
+    <div class="badge">✓ +10 000 clients</div>
+  </div>
+
+  <!-- BRAND -->
+  <div class="brand">MAGIC<em>SPRAY</em></div>
+  <div class="brand-sub">Spray Anti-Taches · Made in Algeria</div>
+
+  <!-- DIVIDER -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-icon">⚡</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">★ 5/5</div>
+      <div class="stat-label">Satisfaction</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">58</div>
+      <div class="stat-label">Wilayas</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24–72h</div>
+      <div class="stat-label">Livraison</div>
+    </div>
+  </div>
+
+  <!-- LINKS -->
+  <div class="links">
+
+    <a class="link-card" href="https://spray-coral.vercel.app" target="_blank" rel="noopener">
+      <div class="link-icon">🛒</div>
+      <div class="link-text">
+        <div class="link-title">Commander maintenant</div>
+        <div class="link-sub">Paiement à la livraison · GUEPEX</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+    <a class="link-card" href="https://www.instagram.com/magicspray.dz" target="_blank" rel="noopener">
+      <div class="link-icon">📸</div>
+      <div class="link-text">
+        <div class="link-title">Instagram</div>
+        <div class="link-sub">@magicspray.dz · Suivez-nous</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+    <a class="link-card" href="https://spray-coral.vercel.app#faq" target="_blank" rel="noopener">
+      <div class="link-icon">💡</div>
+      <div class="link-text">
+        <div class="link-title">Comment ça marche ?</div>
+        <div class="link-sub">3 étapes · Résultat en secondes</div>
+      </div>
+      <div class="link-arrow">›</div>
+    </a>
+
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="section-label">Nos formats</div>
+  <div class="products">
+    <div class="product-card">
+      <div class="product-size">100ml</div>
+      <div class="product-price">500 DA</div>
+      <div class="product-label">Pocket</div>
+    </div>
+    <div class="product-card">
+      <div class="product-size">250ml</div>
+      <div class="product-price">800 DA</div>
+      <div class="product-label">Compact</div>
+    </div>
+    <div class="product-card">
+      <div class="product-size">500ml</div>
+      <div class="product-price">1 200 DA</div>
+      <div class="product-label">Standard</div>
+    </div>
+    <div class="product-card">
+      <div class="product-size">1 L</div>
+      <div class="product-price">2 000 DA</div>
+      <div class="product-label">Pro</div>
+    </div>
+  </div>
+
+  <!-- USES -->
+  <div class="uses">
+    <span class="use-tag">Textile</span>
+    <span class="use-tag">Moteur</span>
+    <span class="use-tag">Inox</span>
+    <span class="use-tag">Murs</span>
+    <span class="use-tag">Chaussures</span>
+    <span class="use-tag">Canapé</span>
+    <span class="use-tag">Tapis</span>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    Livraison via <strong>GUEPEX</strong> · 58 Wilayas · Paiement à la livraison
+  </div>
+
+</div>
+</body>
+</html>
